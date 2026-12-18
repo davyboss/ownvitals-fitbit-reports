@@ -15,6 +15,10 @@ from fitbit_report.types import DateRange
 
 def test_benchmark_uses_exact_model_ids_and_current_prices():
     assert normalize_model_name("haiku-4.5") == "claude-haiku-4-5-20251001"
+    assert normalize_model_name("opus-5.5") == "claude-opus-5-5"
+    assert normalize_model_name("sonnet-5.5") == "claude-sonnet-5-5"
+    assert pricing_for_model("claude-opus-5-5") == {"input": 4.0, "output": 20.0, "cache_read": 0.20}
+    assert pricing_for_model("claude-sonnet-5-5") == {"input": 2.0, "output": 10.0, "cache_read": 0.10}
     assert pricing_for_model("claude-opus-5") == {"input": 5.0, "output": 25.0}
     assert pricing_for_model("claude-sonnet-5") == {"input": 2.0, "output": 10.0}
     assert pricing_for_model("claude-haiku-4-5-20251001") == {"input": 1.0, "output": 5.0}
@@ -32,6 +36,15 @@ def test_benchmark_api_cost_includes_cache_rates():
     )
 
     assert cost == pytest.approx(3.27)
+
+
+def test_benchmark_api_cost_uses_explicit_cache_read_price():
+    cost = calculate_api_cost(
+        {"cache_read_input_tokens": 1_000_000},
+        pricing_for_model("claude-opus-5-5"),
+    )
+
+    assert cost == pytest.approx(0.20)
 
 
 def test_score_draft_rewards_sources_personal_coverage_and_actions():

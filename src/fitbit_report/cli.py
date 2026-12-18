@@ -223,7 +223,7 @@ def model_benchmark_command(
     day: str | None = typer.Option(None, "--date", help="Data date in YYYY-MM-DD format."),
     report_type: ReportType = typer.Option("daily", "--type"),
     models: str = typer.Option(
-        "claude-opus-5,claude-sonnet-5,claude-haiku-4-5-20251001",
+        "claude-opus-5-5,claude-sonnet-5-5,claude-haiku-4-5-20251001",
         "--models",
         help="Comma-separated Claude models.",
     ),

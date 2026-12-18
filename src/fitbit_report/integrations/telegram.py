@@ -1593,9 +1593,9 @@ def build_application(settings, services):
                 await query.edit_message_text(translate("question.expired", locale))
                 return
             model = (
-                getattr(settings, "claude_report_model", "claude-opus-5")
+                getattr(settings, "claude_report_model", "claude-opus-5-5")
                 if choice == "opus"
-                else getattr(settings, "claude_question_model", "claude-sonnet-5")
+                else getattr(settings, "claude_question_model", "claude-sonnet-5-5")
             )
             _clear_flow(context)
             await query.edit_message_text(
