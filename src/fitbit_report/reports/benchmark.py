@@ -23,21 +23,30 @@ from fitbit_report.types import ReportType
 
 
 DEFAULT_BENCHMARK_MODELS = (
-    "claude-opus-5",
-    "claude-sonnet-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
     "claude-haiku-4-5-20251001",
 )
 
 # Current benchmark defaults in USD per one million tokens. The command keeps
 # them in code so the report is reproducible; update them when Anthropic changes
-# prices or introduces temporary pricing.
+# prices or introduces temporary pricing. "cache_read" is set only where it is
+# not the usual 10% of the input price.
 MODEL_PRICING_USD: dict[str, dict[str, float]] = {
+    "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20},
+    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10},
     "claude-opus-5": {"input": 5.0, "output": 25.0},
     "claude-sonnet-5": {"input": 2.0, "output": 10.0},
     "claude-haiku-4-5-20251001": {"input": 1.0, "output": 5.0},
 }
 
 MODEL_ALIASES = {
+    "opus5.5": "claude-opus-5-5",
+    "opus-5.5": "claude-opus-5-5",
+    "opus-5-5": "claude-opus-5-5",
+    "sonnet5.5": "claude-sonnet-5-5",
+    "sonnet-5.5": "claude-sonnet-5-5",
+    "sonnet-5-5": "claude-sonnet-5-5",
     "opus5": "claude-opus-5",
     "opus-5": "claude-opus-5",
     "sonnet5": "claude-sonnet-5",
@@ -76,9 +85,13 @@ def calculate_api_cost(usage: dict[str, object], pricing: dict[str, float]) -> f
     return (
         input_tokens * pricing["input"]
         + output_tokens * pricing["output"]
-        + cache_read_tokens * pricing["input"] * 0.1
+        + cache_read_tokens * cache_read_price(pricing)
         + cache_creation_tokens * pricing["input"] * 1.25
     ) / 1_000_000
+
+
+def cache_read_price(pricing: dict[str, float]) -> float:
+    return pricing.get("cache_read", pricing["input"] * 0.1)
 
 
 def _draft_text(draft: ReportDraft) -> str:
@@ -210,7 +223,7 @@ def run_benchmark(
                 operation="benchmark",
                 input_price_per_million_usd=pricing["input"],
                 output_price_per_million_usd=pricing["output"],
-                cache_read_price_per_million_usd=pricing["input"] * 0.1,
+                cache_read_price_per_million_usd=cache_read_price(pricing),
                 cache_creation_price_per_million_usd=pricing["input"] * 1.25,
             )
             run_record: dict[str, Any] = {"repeat": repeat, "model": model}

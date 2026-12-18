@@ -1,4 +1,5 @@
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from fitbit_report.reports.renderer import (
     render_markdown,
@@ -17,7 +18,10 @@ def test_daily_report_has_frontmatter_and_claim_sections():
         timezone_name="Europe/Kiev",
     )
     assert markdown.startswith("---\n")
-    assert "+03:00" in next(line for line in markdown.splitlines() if line.startswith("generated_at:"))
+    generated_line = next(line for line in markdown.splitlines() if line.startswith("generated_at:"))
+    generated_at = datetime.fromisoformat(generated_line.removeprefix("generated_at:").strip())
+    # Kyiv is +02:00 in winter and +03:00 in summer, so compare with the zone's offset at that moment.
+    assert generated_at.utcoffset() == ZoneInfo("Europe/Kiev").utcoffset(generated_at.replace(tzinfo=None))
     assert "## Что попробовать" in markdown
     assert "## Личный эксперимент" in markdown
     assert "evidence_count" not in markdown
